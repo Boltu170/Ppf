@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PPF Interactive Learning Tool</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@300;600;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+```
+    :root {
+        --primary: #0f4c81;
+        --secondary: #e85d04;
+        --accent: #faa307;
+        --dark: #1a1a2e;
+        --light: #f8f9fa;
+        --curve: #2a9d8f;
+        --point: #e63946;
+    }
+
+    body {
+        font-family: 'DM Sans', sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 2rem;
+        color: var(--dark);
+    }
+
+    .container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    header {
+        text-align: center;
+        margin-bottom: 3rem;
+        animation: fadeInDown 0.8s ease;
+    }
+
+    h1 {
+        font-family: 'Fraunces', serif;
+        font-size: 4rem;
+        font-weight: 900;
+        color: white;
+        text-shadow: 4px 4px 0px rgba(0,0,0,0.2);
+        margin-bottom: 0.5rem;
+        letter-spacing: -2px;
+    }
+
+    .subtitle {
+        font-size: 1.3rem;
+        color: rgba(255,255,255,0.9);
+        font-weight: 300;
+    }
+
+    .content-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .card {
+        background: white;
+        border-radius: 20px;
+        padding: 2.5rem;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        animation: fadeInUp 0.8s ease;
+        animation-fill-mode: both;
+    }
+
+    .card:nth-child(1) { animation-delay: 0.1s; }
+    .card:nth-child(2) { animation-delay: 0.2s; }
+    .card:nth-child(3) { animation-delay: 0.3s; }
+    .card:nth-child(4) { animation-delay: 0.4s; }
+
+    .card-header {
+        font-family: 'Fraunces', serif;
+        font-size: 2rem;
+        font-weight: 600;
+        color: var(--primary);
+        margin-bottom: 1.5rem;
+        border-bottom: 3px solid var(--accent);
+        padding-bottom: 0.5rem;
+    }
+
+    .graph-container {
+        position: relative;
+        width: 100%;
+        height: 450px;
+        margin: 2rem 0;
+    }
+
+    canvas {
+        border: 2px solid var(--primary);
+        border-radius: 12px;
+        background: #fefefe;
+        cursor: crosshair;
+    }
+
+    .controls {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin: 1.5rem 0;
+    }
+
+    .control-group {
+        background: var(--light);
+        padding: 1.5rem;
+        border-radius: 12px;
+        border-left: 4px solid var(--secondary);
+    }
+
+    label {
+        display: block;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    input[type="range"] {
+        width: 100%;
+        height: 8px;
+        border-radius: 5px;
+        background: linear-gradient(to right, var(--curve), var(--secondary));
+        outline: none;
+        -webkit-appearance: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: var(--secondary);
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        transition: transform 0.2s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+        transform: scale(1.2);
+    }
+
+    .output {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--secondary);
+        margin-top: 0.5rem;
+    }
+
+    .info-box {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        margin: 1rem 0;
+        font-size: 1.1rem;
+        line-height: 1.7;
+    }
+
+    .info-box strong {
+        color: var(--accent);
+        font-weight: 700;
+    }
+
+    .concept-list {
+        list-style: none;
+        margin: 1.5rem 0;
+    }
+
+    .concept-list li {
+        padding: 1rem;
+        margin: 0.8rem 0;
+        background: var(--light);
+        border-left: 5px solid var(--curve);
+        border-radius: 8px;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .concept-list li:hover {
+        transform: translateX(5px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .concept-list strong {
+        color: var(--primary);
+        font-size: 1.1rem;
+    }
+
+    button {
+        background: var(--secondary);
+        color: white;
+        border: none;
+        padding: 1rem 2rem;
+        border-radius: 50px;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s;
+        box-shadow: 0 4px 15px rgba(232, 93, 4, 0.3);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    button:hover {
+        background: var(--accent);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(232, 93, 4, 0.4);
+    }
+
+    .scenario-buttons {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+        margin-top: 1.5rem;
+    }
+
+    .scenario-btn {
+        padding: 1rem;
+        font-size: 0.9rem;
+    }
+
+    .legend {
+        display: flex;
+        gap: 2rem;
+        flex-wrap: wrap;
+        margin-top: 1rem;
+        padding: 1rem;
+        background: var(--light);
+        border-radius: 8px;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .legend-color {
+        width: 20px;
+        height: 20px;
+        border-radius: 4px;
+    }
+
+    @keyframes fadeInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .full-width {
+        grid-column: 1 / -1;
+    }
+
+    @media (max-width: 968px) {
+        .content-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+        }
+        
+        .controls {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+```
+
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 PPF Interactive Tool</h1>
+            <p class="subtitle">Production Possibility Frontier: See Economics Come to Life</p>
+        </header>
+
+```
+    <div class="content-grid">
+        <!-- Interactive Graph -->
+        <div class="card full-width">
+            <h2 class="card-header">🎯 Interactive PPF: Econland</h2>
+            <div class="info-box">
+                Econland produces <strong>Computers</strong> and <strong>Textiles</strong>. Use the sliders below to explore different production combinations and see opportunity cost in action!
+            </div>
+            
+            <div class="graph-container">
+                <canvas id="ppfCanvas" width="600" height="400"></canvas>
+            </div>
+
+            <div class="controls">
+                <div class="control-group">
+                    <label for="computerSlider">🖥️ Computers</label>
+                    <input type="range" id="computerSlider" min="0" max="20" value="12" step="1">
+                    <div class="output" id="computerOutput">12 units</div>
+                </div>
+                <div class="control-group">
+                    <label for="textileSlider">👔 Textiles</label>
+                    <input type="range" id="textileSlider" min="0" max="50" value="20" step="1">
+                    <div class="output" id="textileOutput">20 units</div>
+                </div>
+            </div>
+
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color" style="background: var(--curve);"></div>
+                    <span>PPF Curve (Maximum Production)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: var(--point);"></div>
+                    <span>Current Production Point</span>
+                </div>
+            </div>
+
+            <div class="info-box" id="pointStatus" style="margin-top: 1.5rem;">
+                Click on the graph or use sliders to explore!
+            </div>
+        </div>
+
+        <!-- Key Concepts -->
+        <div class="card">
+            <h2 class="card-header">💡 Key Concepts</h2>
+            <ul class="concept-list">
+                <li>
+                    <strong>On the Curve:</strong> Efficient production - using all resources to their fullest potential.
+                </li>
+                <li>
+                    <strong>Inside the Curve:</strong> Inefficient - wasting resources or underutilizing capacity.
+                </li>
+                <li>
+                    <strong>Outside the Curve:</strong> Impossible with current resources and technology.
+                </li>
+                <li>
+                    <strong>Opportunity Cost:</strong> What you give up to get something else. The slope of the PPF shows this trade-off!
+                </li>
+            </ul>
+        </div>
+
+        <!-- Opportunity Cost Calculator -->
+        <div class="card">
+            <h2 class="card-header">🧮 Opportunity Cost</h2>
+            <div class="info-box">
+                <strong>Current Opportunity Cost Analysis</strong>
+            </div>
+            <div id="opportunityCost" style="margin-top: 1.5rem; line-height: 2;">
+                Move along the curve to see opportunity costs!
+            </div>
+        </div>
+
+        <!-- PPF Shifts -->
+        <div class="card full-width">
+            <h2 class="card-header">📈 PPF Shifts: See What Happens!</h2>
+            <div class="info-box">
+                Click the buttons below to see how different events shift the PPF. Watch how disasters, technology, and resources change what's possible!
+            </div>
+            
+            <div class="scenario-buttons">
+                <button class="scenario-btn" onclick="shiftPPF('disaster')">🌪️ Natural Disaster</button>
+                <button class="scenario-btn" onclick="shiftPPF('tech-computer')">💻 Computer Tech Boost</button>
+                <button class="scenario-btn" onclick="shiftPPF('tech-both')">🚀 Overall Productivity Up</button>
+                <button class="scenario-btn" onclick="shiftPPF('population')">👥 Population Loss</button>
+                <button class="scenario-btn" onclick="shiftPPF('reset')">↺ Reset to Original</button>
+            </div>
+
+            <div id="shiftExplanation" style="margin-top: 1.5rem; padding: 1.5rem; background: var(--light); border-radius: 12px; border-left: 5px solid var(--secondary); display: none;">
+            </div>
+        </div>
+
+        <!-- Practice Problem -->
+        <div class="card full-width">
+            <h2 class="card-header">✏️ Practice Problem</h2>
+            <div style="background: var(--light); padding: 2rem; border-radius: 12px; margin-top: 1rem;">
+                <h3 style="color: var(--primary); margin-bottom: 1rem; font-family: 'Fraunces', serif;">Question:</h3>
+                <p style="font-size: 1.1rem; line-height: 1.8; margin-bottom: 1.5rem;">
+                    If Econland is currently producing 16 Computers and wants to produce 20 Textiles instead of 10 Textiles, what is the opportunity cost?
+                </p>
+                
+                <button onclick="document.getElementById('answer').style.display='block'">Show Answer</button>
+                
+                <div id="answer" style="display: none; margin-top: 1.5rem; padding: 1.5rem; background: white; border-radius: 8px; border-left: 5px solid var(--curve);">
+                    <h4 style="color: var(--secondary); margin-bottom: 0.5rem;">Answer:</h4>
+                    <p style="line-height: 1.8;">
+                        <strong>4 Computers</strong><br><br>
+                        
+                        <strong>Step-by-step:</strong><br>
+                        • Starting point: (10 Textiles, 16 Computers)<br>
+                        • Ending point: (20 Textiles, 12 Computers)<br>
+                        • Textiles gained: 20 - 10 = 10 units<br>
+                        • Computers lost: 16 - 12 = 4 units<br>
+                        • <strong>Opportunity cost = 4 Computers ÷ 10 Textiles = 0.4 Computers per Textile</strong><br><br>
+                        
+                        To produce 10 more Textiles, Econland must give up 4 Computers. That's the trade-off!
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('ppfCanvas');
+    const ctx = canvas.getContext('2d');
+    
+    // PPF data points (Textiles, Computers)
+    const originalPPF = [
+        {textiles: 0, computers: 20},
+        {textiles: 10, computers: 16},
+        {textiles: 20, computers: 12},
+        {textiles: 30, computers: 8},
+        {textiles: 40, computers: 4},
+        {textiles: 50, computers: 0}
+    ];
+
+    let currentPPF = [...originalPPF];
+    let currentPoint = {textiles: 20, computers: 12};
+    let shiftMultiplier = {textiles: 1, computers: 1};
+
+    // Scale functions
+    function scaleX(textiles) {
+        return 80 + (textiles / 50) * 480;
+    }
+
+    function scaleY(computers) {
+        return 350 - (computers / 20) * 300;
+    }
+
+    function unscaleX(x) {
+        return Math.round(((x - 80) / 480) * 50);
+    }
+
+    function unscaleY(y) {
+        return Math.round(((350 - y) / 300) * 20);
+    }
+
+    function drawPPF() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        // Draw axes
+        ctx.strokeStyle = '#1a1a2e';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(80, 350);
+        ctx.lineTo(80, 50);
+        ctx.moveTo(80, 350);
+        ctx.lineTo(560, 350);
+        ctx.stroke();
+
+        // Axis labels
+        ctx.fillStyle = '#1a1a2e';
+        ctx.font = 'bold 14px DM Sans';
+        ctx.fillText('Computers', 20, 30);
+        ctx.fillText('Textiles', 520, 380);
+
+        // Draw grid
+        ctx.strokeStyle = '#e0e0e0';
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 50; i += 10) {
+            ctx.beginPath();
+            ctx.moveTo(scaleX(i), 50);
+            ctx.lineTo(scaleX(i), 350);
+            ctx.stroke();
+            ctx.fillText(i, scaleX(i) - 8, 370);
+        }
+        for (let i = 0; i <= 20; i += 4) {
+            ctx.beginPath();
+            ctx.moveTo(80, scaleY(i));
+            ctx.lineTo(560, scaleY(i));
+            ctx.stroke();
+            ctx.fillText(i, 60, scaleY(i) + 5);
+        }
+
+        // Draw PPF curve
+        ctx.strokeStyle = '#2a9d8f';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        currentPPF.forEach((point, index) => {
+            const x = scaleX(point.textiles);
+            const y = scaleY(point.computers);
+            if (index === 0) {
+                ctx.moveTo(x, y);
+            } else {
+                ctx.lineTo(x, y);
+            }
+        });
+        ctx.stroke();
+
+        // Draw points on curve
+        ctx.fillStyle = '#2a9d8f';
+        currentPPF.forEach(point => {
+            ctx.beginPath();
+            ctx.arc(scaleX(point.textiles), scaleY(point.computers), 5, 0, Math.PI * 2);
+            ctx.fill();
+        });
+
+        // Draw current production point
+        const pointX = scaleX(currentPoint.textiles);
+        const pointY = scaleY(currentPoint.computers);
+        
+        ctx.fillStyle = '#e63946';
+        ctx.beginPath();
+        ctx.arc(pointX, pointY, 8, 0, Math.PI * 2);
+        ctx.fill();
+        
+        ctx.strokeStyle = 'white';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(pointX, pointY, 8, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Draw dashed lines to axes
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = '#e63946';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pointX, pointY);
+        ctx.lineTo(pointX, 350);
+        ctx.moveTo(pointX, pointY);
+        ctx.lineTo(80, pointY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        updateStatus();
+    }
+
+    function isOnCurve(textiles, computers) {
+        // Check if point is approximately on the PPF
+        for (let i = 0; i < currentPPF.length - 1; i++) {
+            const p1 = currentPPF[i];
+            const p2 = currentPPF[i + 1];
+            
+            if (textiles >= p1.textiles && textiles <= p2.textiles) {
+                const t = (textiles - p1.textiles) / (p2.textiles - p1.textiles);
+                const expectedComputers = p1.computers + t * (p2.computers - p1.computers);
+                return Math.abs(computers - expectedComputers) < 1;
+            }
+        }
+        return false;
+    }
+
+    function isInsideCurve(textiles, computers) {
+        // Check if point is below the PPF
+        for (let i = 0; i < currentPPF.length - 1; i++) {
+            const p1 = currentPPF[i];
+            const p2 = currentPPF[i + 1];
+            
+            if (textiles >= p1.textiles && textiles <= p2.textiles) {
+                const t = (textiles - p1.textiles) / (p2.textiles - p1.textiles);
+                const maxComputers = p1.computers + t * (p2.computers - p1.computers);
+                return computers < maxComputers - 1;
+            }
+        }
+        return false;
+    }
+
+    function updateStatus() {
+        const statusDiv = document.getElementById('pointStatus');
+        const ocDiv = document.getElementById('opportunityCost');
+        
+        if (isOnCurve(currentPoint.textiles, currentPoint.computers)) {
+            statusDiv.innerHTML = '<strong style="color: #2a9d8f;">✓ EFFICIENT:</strong> This point is on the PPF! Econland is using all resources efficiently.';
+            
+            // Calculate opportunity cost
+            let closestIndex = 0;
+            for (let i = 0; i < currentPPF.length; i++) {
+                if (Math.abs(currentPPF[i].textiles - currentPoint.textiles) < 
+                    Math.abs(currentPPF[closestIndex].textiles - currentPoint.textiles)) {
+                    closestIndex = i;
+                }
+            }
+            
+            if (closestIndex > 0 && closestIndex < currentPPF.length - 1) {
+                const prev = currentPPF[closestIndex - 1];
+                const next = currentPPF[closestIndex + 1];
+                const textileChange = next.textiles - prev.textiles;
+                const computerChange = prev.computers - next.computers;
+                const oc = (computerChange / textileChange).toFixed(2);
+                
+                ocDiv.innerHTML = `
+                    <strong style="color: var(--secondary); font-size: 1.2rem;">Opportunity Cost at this point:</strong><br><br>
+                    To produce 1 more unit of Textiles, Econland must give up approximately <strong>${oc} Computers</strong>.<br><br>
+                    <em>This is the slope of the PPF at this point!</em>
+                `;
+            } else {
+                ocDiv.innerHTML = '<em>Move to a middle point on the curve to see opportunity cost calculations.</em>';
+            }
+        } else if (isInsideCurve(currentPoint.textiles, currentPoint.computers)) {
+            statusDiv.innerHTML = '<strong style="color: #faa307;">⚠ INEFFICIENT:</strong> This point is inside the PPF. Econland is not using all resources efficiently - they could produce more!';
+            ocDiv.innerHTML = '<em>This point is inefficient. Move to the curve to see opportunity costs.</em>';
+        } else {
+            statusDiv.innerHTML = '<strong style="color: #e63946;">✗ IMPOSSIBLE:</strong> This point is outside the PPF. Econland cannot produce this combination with current resources and technology.';
+            ocDiv.innerHTML = '<em>This combination is impossible with current resources.</em>';
+        }
+    }
+
+    function updateSliders() {
+        document.getElementById('computerSlider').value = currentPoint.computers;
+        document.getElementById('textileSlider').value = currentPoint.textiles;
+        document.getElementById('computerOutput').textContent = currentPoint.computers + ' units';
+        document.getElementById('textileOutput').textContent = currentPoint.textiles + ' units';
+    }
+
+    // Event listeners
+    document.getElementById('computerSlider').addEventListener('input', function() {
+        currentPoint.computers = parseInt(this.value);
+        document.getElementById('computerOutput').textContent = this.value + ' units';
+        drawPPF();
+    });
+
+    document.getElementById('textileSlider').addEventListener('input', function() {
+        currentPoint.textiles = parseInt(this.value);
+        document.getElementById('textileOutput').textContent = this.value + ' units';
+        drawPPF();
+    });
+
+    canvas.addEventListener('click', function(e) {
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        
+        currentPoint.textiles = Math.max(0, Math.min(50, unscaleX(x)));
+        currentPoint.computers = Math.max(0, Math.min(20, unscaleY(y)));
+        
+        updateSliders();
+        drawPPF();
+    });
+
+    function shiftPPF(scenario) {
+        const explainDiv = document.getElementById('shiftExplanation');
+        explainDiv.style.display = 'block';
+        
+        switch(scenario) {
+            case 'disaster':
+                currentPPF = originalPPF.map(p => ({
+                    textiles: p.textiles * 0.6,
+                    computers: p.computers * 0.6
+                }));
+                currentPoint.textiles = Math.min(currentPoint.textiles, 30);
+                currentPoint.computers = Math.min(currentPoint.computers, 12);
+                explainDiv.innerHTML = '<strong style="color: var(--secondary);">Natural Disaster Effect:</strong><br>A cyclone destroys 40% of resources. The PPF shifts INWARD symmetrically because both industries lose productive capacity. Maximum production of both goods decreases.';
+                break;
+                
+            case 'tech-computer':
+                currentPPF = originalPPF.map(p => ({
+                    textiles: p.textiles,
+                    computers: p.computers * 1.8
+                }));
+                explainDiv.innerHTML = '<strong style="color: var(--secondary);">Technology Breakthrough:</strong><br>New computer manufacturing technology doubles efficiency! The PPF shifts OUTWARD on the computer axis only (asymmetric shift). Textile production capacity is unchanged, but the economy can now produce more computers at every point.';
+                break;
+                
+            case 'tech-both':
+                currentPPF = originalPPF.map(p => ({
+                    textiles: p.textiles * 1.5,
+                    computers: p.computers * 1.5
+                }));
+                explainDiv.innerHTML = '<strong style="color: var(--secondary);">Productivity Revolution:</strong><br>Better education and training increases worker productivity by 50% in BOTH industries! The PPF shifts OUTWARD symmetrically (parallel shift). The economy can produce more of everything!';
+                break;
+                
+            case 'population':
+                currentPPF = originalPPF.map(p => ({
+                    textiles: p.textiles * 0.67,
+                    computers: p.computers * 0.67
+                }));
+                currentPoint.textiles = Math.min(currentPoint.textiles, 33);
+                currentPoint.computers = Math.min(currentPoint.computers, 13);
+                explainDiv.innerHTML = '<strong style="color: var(--secondary);">Population Loss:</strong><br>One-third of the workforce emigrates. The PPF shifts INWARD symmetrically because there are fewer workers available for both industries. Maximum production capacity decreases proportionally.';
+                break;
+                
+            case 'reset':
+                currentPPF = [...originalPPF];
+                explainDiv.style.display = 'none';
+                break;
+        }
+        
+        updateSliders();
+        drawPPF();
+    }
+
+    // Initial draw
+    drawPPF();
+</script>
+```
+
+</body>
+</html>
